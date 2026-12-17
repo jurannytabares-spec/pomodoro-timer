@@ -29,6 +29,7 @@
   var shortBreakInput = document.getElementById("short-break-minutes");
   var longBreakInput = document.getElementById("long-break-minutes");
   var sessionsBeforeLongInput = document.getElementById("sessions-before-long");
+  var autoStartNextInput = document.getElementById("auto-start-next");
 
   // Nombres bonitos para mostrar en pantalla.
   var MODE_NAMES = {
@@ -90,6 +91,7 @@
     shortBreakInput.value = currentConfig.shortBreak;
     longBreakInput.value = currentConfig.longBreak;
     sessionsBeforeLongInput.value = currentConfig.sessionsBeforeLong;
+    autoStartNextInput.checked = Boolean(currentConfig.autoStartNext);
   }
 
   // Lee los valores de los inputs y los devuelve como objeto.
@@ -98,7 +100,8 @@
       work: workInput.value,
       shortBreak: shortBreakInput.value,
       longBreak: longBreakInput.value,
-      sessionsBeforeLong: sessionsBeforeLongInput.value
+      sessionsBeforeLong: sessionsBeforeLongInput.value,
+      autoStartNext: autoStartNextInput.checked
     };
   }
 
@@ -132,11 +135,16 @@
       // Suena el beep (sound.js decide si está silenciado o no).
       window.PomodoroSound.playBeep();
 
-      if (state.mode === "work") {
-        announce("Enfoque terminado. Tiempo de descanso.");
-      } else {
-        announce("Descanso terminado. Listo para enfocarte.");
-      }
+      var finishedMessage = state.mode === "work"
+        ? "Enfoque terminado. Tiempo de descanso."
+        : "Descanso terminado. Listo para enfocarte.";
+      var nextModeName = MODE_NAMES[state.nextMode] || "siguiente modo";
+      var nextActionMessage = state.autoStartNext
+        ? " Iniciando " + nextModeName + "."
+        : " Siguiente: " + nextModeName + ".";
+
+      // aria-live anuncia este cambio importante (fin + qué sigue).
+      announce(finishedMessage + nextActionMessage);
     },
 
     // Se ejecuta cuando se completa una sesión de trabajo.

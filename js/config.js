@@ -16,7 +16,8 @@
     work: 25,
     shortBreak: 5,
     longBreak: 15,
-    sessionsBeforeLong: 4
+    sessionsBeforeLong: 4,
+    autoStartNext: false
   };
 
   // Reglas para validar cada campo: mínimo, máximo y valor por defecto.
@@ -34,7 +35,8 @@
       work: DEFAULT_CONFIG.work,
       shortBreak: DEFAULT_CONFIG.shortBreak,
       longBreak: DEFAULT_CONFIG.longBreak,
-      sessionsBeforeLong: DEFAULT_CONFIG.sessionsBeforeLong
+      sessionsBeforeLong: DEFAULT_CONFIG.sessionsBeforeLong,
+      autoStartNext: DEFAULT_CONFIG.autoStartNext
     };
   }
 
@@ -61,6 +63,21 @@
     return number;
   }
 
+  // Convierte un valor a verdadero/falso de forma segura.
+  // Acepta booleanos reales o textos "true"/"false" (por si vienen guardados así).
+  function toBoolean(value, fallback) {
+    if (typeof value === "boolean") {
+      return value;
+    }
+    if (value === "true") {
+      return true;
+    }
+    if (value === "false") {
+      return false;
+    }
+    return fallback;
+  }
+
   // Limpia una configuración completa.
   // Toma lo que venga (aunque falten cosas o vengan mal) y devuelve un objeto válido.
   function sanitizeConfig(config) {
@@ -69,7 +86,8 @@
       work: clampField(safeConfig.work, LIMITS.work),
       shortBreak: clampField(safeConfig.shortBreak, LIMITS.shortBreak),
       longBreak: clampField(safeConfig.longBreak, LIMITS.longBreak),
-      sessionsBeforeLong: clampField(safeConfig.sessionsBeforeLong, LIMITS.sessionsBeforeLong)
+      sessionsBeforeLong: clampField(safeConfig.sessionsBeforeLong, LIMITS.sessionsBeforeLong),
+      autoStartNext: toBoolean(safeConfig.autoStartNext, DEFAULT_CONFIG.autoStartNext)
     };
   }
 

@@ -18,7 +18,7 @@
   // options trae: config (duraciones) y callbacks (funciones para avisar a la interfaz).
   function createTimer(options) {
     var settings = options || {};
-    var config = settings.config || { work: 25, shortBreak: 5, longBreak: 15, sessionsBeforeLong: 4 };
+    var config = settings.config || { work: 25, shortBreak: 5, longBreak: 15, sessionsBeforeLong: 4, autoStartNext: false };
     var onTick = typeof settings.onTick === "function" ? settings.onTick : function () {};
     var onModeChange = typeof settings.onModeChange === "function" ? settings.onModeChange : function () {};
     var onFinish = typeof settings.onFinish === "function" ? settings.onFinish : function () {};
@@ -108,8 +108,11 @@
 
     // Se ejecuta cuando el tiempo llega a 0.
     // Cuenta la sesión si era trabajo, avisa, y pasa al siguiente modo.
+    // Si la opción autoStartNext está activa, arranca el siguiente modo automáticamente.
     function handleFinish() {
       var finishedMode = mode;
+      var nextMode = getNextMode();
+      var shouldAutoStart = Boolean(config.autoStartNext);
       isRunning = false;
       stopInterval();
       remainingMs = 0;
@@ -125,11 +128,16 @@
 
       onFinish({
         mode: finishedMode,
+        nextMode: nextMode,
+        autoStartNext: shouldAutoStart,
         completedWorkSessions: completedWorkSessions
       });
 
-      // Pasar automáticamente al siguiente modo (queda en pausa, listo para iniciar).
-      setMode(getNextMode(), false);
+      // Pasar al siguiente modo. Si autoStartNext está activo, empieza solo.
+      setMode(nextMode, false);
+      if (shouldAutoStart) {
+        start();
+      }
     }
 
     // Revisa el tiempo restante. Si ya llegó a 0, termina; si no, actualiza la pantalla.
@@ -203,7 +211,8 @@
         work: newConfig.work,
         shortBreak: newConfig.shortBreak,
         longBreak: newConfig.longBreak,
-        sessionsBeforeLong: newConfig.sessionsBeforeLong
+        sessionsBeforeLong: newConfig.sessionsBeforeLong,
+        autoStartNext: Boolean(newConfig.autoStartNext)
       };
       if (!isRunning) {
         remainingMs = getModeDurationMs(mode);
